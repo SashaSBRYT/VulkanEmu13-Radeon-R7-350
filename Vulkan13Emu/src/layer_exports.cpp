@@ -14,7 +14,11 @@ extern "C" {
 V13E_EXPORT VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL vkGetInstanceProcAddr(VkInstance, const char*);
 V13E_EXPORT VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL vkGetDeviceProcAddr(VkDevice, const char*);
 
+#if defined(_WIN32)
+VKAPI_ATTR VkResult VKAPI_CALL
+#else
 V13E_EXPORT VKAPI_ATTR VkResult VKAPI_CALL
+#endif
 vkNegotiateLoaderLayerInterfaceVersion(VkNegotiateLayerInterface* p) {
     if (!p || p->sType != LAYER_NEGOTIATE_INTERFACE_STRUCT) return VK_ERROR_INITIALIZATION_FAILED;
     if (p->loaderLayerInterfaceVersion > CURRENT_LOADER_LAYER_INTERFACE_VERSION)

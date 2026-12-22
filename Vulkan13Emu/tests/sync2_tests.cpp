@@ -82,7 +82,7 @@ TEST(dependency_union_and_per_barrier_access) {
     ib.dstAccessMask = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
     ib.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED; ib.newLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL;
     ib.srcQueueFamilyIndex = 3; ib.dstQueueFamilyIndex = 5;
-    ib.image = reinterpret_cast<VkImage>(uintptr_t{0x1234});
+    ib.image = t::fake_handle<VkImage>(0x1234);
     ib.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 1, 2, 3, 4};
 
     VkDependencyInfo di = vk_struct<VkDependencyInfo>(VK_STRUCTURE_TYPE_DEPENDENCY_INFO);
@@ -134,7 +134,7 @@ TEST(dependency_rejects_unknown_things) {
 TEST(dependency_layout_uses_image_aspects_callback) {
     VkImageMemoryBarrier2 ib = vk_struct<VkImageMemoryBarrier2>(VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2);
     ib.oldLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL; ib.newLayout = VK_IMAGE_LAYOUT_READ_ONLY_OPTIMAL;
-    ib.image = reinterpret_cast<VkImage>(uintptr_t{0x77});
+    ib.image = t::fake_handle<VkImage>(0x77);
     ib.subresourceRange.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT;
     VkDependencyInfo di = vk_struct<VkDependencyInfo>(VK_STRUCTURE_TYPE_DEPENDENCY_INFO);
     di.imageMemoryBarrierCount = 1; di.pImageMemoryBarriers = &ib;
@@ -150,12 +150,12 @@ TEST(dependency_layout_uses_image_aspects_callback) {
 
 TEST(submit_translation_binary_and_timeline) {
     VkSemaphoreSubmitInfo w = vk_struct<VkSemaphoreSubmitInfo>(VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO);
-    w.semaphore = reinterpret_cast<VkSemaphore>(uintptr_t{1}); w.value = 7;
+    w.semaphore = t::fake_handle<VkSemaphore>(1); w.value = 7;
     w.stageMask = VK_PIPELINE_STAGE_2_COPY_BIT;
-    VkSemaphoreSubmitInfo w0 = w; w0.semaphore = reinterpret_cast<VkSemaphore>(uintptr_t{2}); w0.stageMask = 0; w0.value = 0;
+    VkSemaphoreSubmitInfo w0 = w; w0.semaphore = t::fake_handle<VkSemaphore>(2); w0.stageMask = 0; w0.value = 0;
     VkSemaphoreSubmitInfo waits[2] = {w, w0};
     VkSemaphoreSubmitInfo sg = vk_struct<VkSemaphoreSubmitInfo>(VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO);
-    sg.semaphore = reinterpret_cast<VkSemaphore>(uintptr_t{3}); sg.value = 9; sg.stageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+    sg.semaphore = t::fake_handle<VkSemaphore>(3); sg.value = 9; sg.stageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
     VkCommandBufferSubmitInfo cb = vk_struct<VkCommandBufferSubmitInfo>(VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO);
     cb.commandBuffer = reinterpret_cast<VkCommandBuffer>(uintptr_t{0x10});
 

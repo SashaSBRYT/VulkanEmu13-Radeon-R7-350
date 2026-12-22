@@ -3,11 +3,19 @@
 #include <cstdio>
 #include <cstring>
 #include <cstdlib>
+#include <cstdint>
 #include <functional>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 namespace t {
+
+template <class Handle>
+Handle fake_handle(std::uintptr_t value) {
+    if constexpr (std::is_pointer_v<Handle>) return reinterpret_cast<Handle>(value);
+    else return static_cast<Handle>(value);
+}
 
 struct Registry {
     struct Case { const char* name; std::function<void()> fn; };
