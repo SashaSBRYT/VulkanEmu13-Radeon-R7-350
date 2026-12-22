@@ -11,6 +11,8 @@ jobs:
           - { arch: Win32, dist: x86 }
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
       - run: cmake -S Vulkan13Emu -B Vulkan13Emu/build -A ${{ matrix.arch }}
       - run: cmake --build Vulkan13Emu/build --config Release --parallel
       - run: ctest --test-dir Vulkan13Emu/build -C Release --output-on-failure
