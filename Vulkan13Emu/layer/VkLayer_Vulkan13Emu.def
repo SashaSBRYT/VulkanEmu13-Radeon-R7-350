@@ -1,0 +1,5 @@
+LIBRARY VkLayer_Vulkan13Emu
+EXPORTS
+    vkNegotiateLoaderLayerInterfaceVersion
+    vkGetInstanceProcAddr
+    vkGetDeviceProcAddr

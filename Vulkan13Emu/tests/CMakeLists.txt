@@ -1,0 +1,43 @@
+function(v13e_add_test name)
+    add_executable(${name} ${ARGN} mock_driver.cpp)
+    target_link_libraries(${name} PRIVATE v13e_core)
+    target_include_directories(${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    if(MSVC)
+        target_compile_options(${name} PRIVATE /W4 /permissive- /utf-8)
+    else()
+        target_compile_options(${name} PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    add_test(NAME ${name} COMMAND ${name})
+endfunction()
+
+v13e_add_test(sync2_tests sync2_tests.cpp)
+v13e_add_test(layer_tests layer_tests.cpp)
+v13e_add_test(translator_tests translator_tests.cpp)
+v13e_add_test(push_tests push_tests.cpp)
+v13e_add_test(dynrender_tests dynrender_tests.cpp)
+
+# End-to-end through the real Vulkan loader with a mock ICD (Linux only).
+if(UNIX AND NOT APPLE)
+    find_library(V13E_VULKAN_LOADER NAMES vulkan libvulkan.so.1)
+    if(V13E_VULKAN_LOADER)
+        add_library(v13e_mock_icd SHARED loader/mock_icd.cpp)
+        target_link_libraries(v13e_mock_icd PRIVATE v13e_vulkan_headers)
+        file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/mock_icd.json" CONTENT
+"{\"file_format_version\":\"1.0.0\",\"ICD\":{\"library_path\":\"$<TARGET_FILE:v13e_mock_icd>\",\"api_version\":\"1.2.170\"}}")
+        add_executable(loader_test loader/loader_test.cpp)
+        target_link_libraries(loader_test PRIVATE v13e_vulkan_headers ${CMAKE_DL_LIBS})
+        target_include_directories(loader_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/include)
+        target_compile_definitions(loader_test PRIVATE V13E_MOCK_ICD_PATH="$<TARGET_FILE:v13e_mock_icd>")
+        add_dependencies(loader_test v13e_mock_icd VkLayer_Vulkan13Emu)
+        set(V13E_LOADER_ENV
+            "VK_DRIVER_FILES=${CMAKE_CURRENT_BINARY_DIR}/mock_icd.json"
+            "VK_ICD_FILENAMES=${CMAKE_CURRENT_BINARY_DIR}/mock_icd.json"
+            "VK_LAYER_PATH=$<TARGET_FILE_DIR:VkLayer_Vulkan13Emu>")
+        add_test(NAME loader_test COMMAND loader_test)
+        set_tests_properties(loader_test PROPERTIES ENVIRONMENT "${V13E_LOADER_ENV}")
+        if(V13E_BUILD_TOOLS)
+            add_test(NAME v13e_info_smoke COMMAND v13e_info)
+            set_tests_properties(v13e_info_smoke PROPERTIES ENVIRONMENT "${V13E_LOADER_ENV}")
+        endif()
+    endif()
+endif()
