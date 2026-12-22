@@ -11,11 +11,11 @@ jobs:
           - { arch: Win32, dist: x86 }
     steps:
       - uses: actions/checkout@v4
-      - run: cmake -S . -B build -A ${{ matrix.arch }}
-      - run: cmake --build build --config Release --parallel
-      - run: ctest --test-dir build -C Release --output-on-failure
-      - run: cmake --install build --config Release --prefix dist/${{ matrix.dist }}
+      - run: cmake -S Vulkan13Emu -B Vulkan13Emu/build -A ${{ matrix.arch }}
+      - run: cmake --build Vulkan13Emu/build --config Release --parallel
+      - run: ctest --test-dir Vulkan13Emu/build -C Release --output-on-failure
+      - run: cmake --install Vulkan13Emu/build --config Release --prefix Vulkan13Emu/dist/${{ matrix.dist }}
       - uses: actions/upload-artifact@v4
         with:
           name: Vulkan13Emu-${{ matrix.dist }}
-          path: dist/${{ matrix.dist }}
+          path: Vulkan13Emu/dist/${{ matrix.dist }}
