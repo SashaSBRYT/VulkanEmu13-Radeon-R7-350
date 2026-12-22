@@ -10,6 +10,8 @@ jobs:
           - { arch: x64, dist: x64 }
           - { arch: Win32, dist: x86 }
     steps:
+      - name: Configure Git for SHA-256 repository
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
